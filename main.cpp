@@ -41,7 +41,7 @@ void processFiles(const std::string& src, const std::string& patch, const std::s
     std::streamoff patchFileSize = patchFile.tellg();
     std::streamoff srcFileSize = srcFile.tellg();
 
-    if ((patchFileSize + (int)offset) > srcFileSize)
+    if ((patchFileSize + static_cast<std::streamoff>(offset)) > srcFileSize)
     {
         throw std::runtime_error("Patch exceeds original size");
     }
@@ -84,7 +84,16 @@ int main(int argc, char** argv)
 
         try
         {
-            offset = std::stoi(argv[3]);
+            const std::string offsetArg = argv[3];
+            size_t charsUsed = 0;
+            const int value = std::stoi(offsetArg, &charsUsed);
+
+            if (value < 0 || charsUsed != offsetArg.size())
+            {
+                throw std::invalid_argument("Invalid offset");
+            }
+
+            offset = static_cast<size_t>(value);
         }
         catch (const std::exception&)
         {
