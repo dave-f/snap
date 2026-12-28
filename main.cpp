@@ -25,15 +25,25 @@ void displayUsage()
     std::cout << "        snap <file> <patchfile> <offset> [newfile]" << std::endl << std::endl;
 }
 
+void openFile(std::fstream& file, const std::string& name, std::ios::openmode mode)
+{
+    file.open(name, mode);
+
+    if (!file)
+    {
+        const char* access = (mode & std::ios::out) ? " for writing" : "";
+        throw std::runtime_error("Cannot open file '" + name + "'" + access);
+    }
+
+    // Any failure after opening is unexpected, so throw
+    file.exceptions(std::fstream::failbit | std::fstream::badbit);
+}
+
 void processFiles(const std::string& src, const std::string& patch, const std::string& dst, size_t offset)
 {
     std::fstream srcFile;
     std::fstream patchFile;
     std::fstream dstFile;
-
-    srcFile.exceptions(std::fstream::failbit | std::fstream::badbit);
-    patchFile.exceptions(std::fstream::failbit | std::fstream::badbit);
-    dstFile.exceptions(std::fstream::failbit | std::fstream::badbit);
 
     // Only the in-place case needs write access to the original
     std::ios::openmode srcMode = std::ios::binary | std::ios::in | std::ios::ate;
@@ -43,8 +53,8 @@ void processFiles(const std::string& src, const std::string& patch, const std::s
         srcMode |= std::ios::out;
     }
 
-    srcFile.open(src, srcMode);
-    patchFile.open(patch, std::ios::binary | std::ios::in | std::ios::ate);
+    openFile(srcFile, src, srcMode);
+    openFile(patchFile, patch, std::ios::binary | std::ios::in | std::ios::ate);
 
     std::streamoff patchFileSize = patchFile.tellg();
     std::streamoff srcFileSize = srcFile.tellg();
@@ -69,7 +79,7 @@ void processFiles(const std::string& src, const std::string& patch, const std::s
         srcFile.seekg(0);
         srcFile.read(reinterpret_cast<char*>(srcBuffer.data()), srcFileSize);
         std::copy(patchBuffer.begin(), patchBuffer.end(), srcBuffer.begin() + offset);
-        dstFile.open(dst, std::ios::binary | std::ios::out | std::ios::trunc);
+        openFile(dstFile, dst, std::ios::binary | std::ios::out | std::ios::trunc);
         dstFile.write(reinterpret_cast<char*>(srcBuffer.data()), srcBuffer.size());
         dstFile.close();
     }
