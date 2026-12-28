@@ -1,0 +1,6 @@
+Debug/
+Release/
+.vs/
+*.obj
+/snap
+/snap.exe

@@ -7,7 +7,7 @@ To build on Linux:
 ````
 git clone https://github.com/dave-f/snap.git
 cd snap
-g++ -Wall *.cpp -o snap
+g++ -O2 -Wall *.cpp -o snap
 ````
 
 Or, on Microsoft Visual Studio, open up a Developer Command Prompt and:

@@ -1,9 +1,12 @@
+#include <algorithm>
 #include <cstddef>
+#include <cstdint>
 #include <iostream>
 #include <string>
 #include <fstream>
 #include <sstream>
 #include <memory>
+#include <stdexcept>
 #include <vector>
 
 // Build on g++ with -std=c++11
