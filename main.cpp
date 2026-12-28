@@ -23,6 +23,34 @@ void displayUsage()
     std::cout << "optionally writing out to a new file." << std::endl << std::endl;
     std::cout << "Usage: " << std::endl;
     std::cout << "        snap <file> <patchfile> <offset> [newfile]" << std::endl << std::endl;
+    std::cout << "<offset> is decimal, or hex if prefixed with 0x or & (e.g. 0x1900 or \"&1900\")" << std::endl << std::endl;
+}
+
+// Offsets are decimal, or hex if prefixed with 0x or &
+size_t parseOffset(const std::string& arg)
+{
+    std::string digits = arg;
+    int base = 10;
+
+    if (arg.compare(0, 2, "0x") == 0 || arg.compare(0, 2, "0X") == 0)
+    {
+        digits = arg.substr(2);
+        base = 16;
+    }
+    else if (arg.compare(0, 1, "&") == 0)
+    {
+        digits = arg.substr(1);
+        base = 16;
+    }
+
+    const char* validDigits = (base == 16) ? "0123456789abcdefABCDEF" : "0123456789";
+
+    if (digits.empty() || digits.find_first_not_of(validDigits) != std::string::npos)
+    {
+        throw std::invalid_argument("Invalid offset");
+    }
+
+    return static_cast<size_t>(std::stoi(digits, nullptr, base));
 }
 
 void openFile(std::fstream& file, const std::string& name, std::ios::openmode mode)
@@ -102,16 +130,7 @@ int main(int argc, char** argv)
 
         try
         {
-            const std::string offsetArg = argv[3];
-            size_t charsUsed = 0;
-            const int value = std::stoi(offsetArg, &charsUsed);
-
-            if (value < 0 || charsUsed != offsetArg.size())
-            {
-                throw std::invalid_argument("Invalid offset");
-            }
-
-            offset = static_cast<size_t>(value);
+            offset = parseOffset(argv[3]);
         }
         catch (const std::exception&)
         {

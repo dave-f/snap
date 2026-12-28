@@ -22,5 +22,7 @@ The program is very simple, it writes the bytes contained in `patchfile` into `f
 ````
 snap <filename> <patchfile> <offset> [newfile]
 ````
+`offset` is in decimal, or hex if prefixed with `0x` or `&`, e.g. `0x1900` or `"&1900"`.  The quotes stop the shell from treating `&` as a special character.
+
 `newfile` is optional; if specified, the original file is not touched and output goes to `newfile` instead.
 
