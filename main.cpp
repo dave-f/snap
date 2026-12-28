@@ -44,23 +44,23 @@ void processFiles(const std::string& src, const std::string& patch, const std::s
     }
 
     std::vector<uint8_t> patchBuffer(static_cast<size_t>(patchFileSize));
-	patchFile.seekg(0);
+    patchFile.seekg(0);
     patchFile.read(reinterpret_cast<char*>(patchBuffer.data()), patchFileSize);
 
     if (dst.empty())
     {
-		srcFile.seekg(offset);
-		srcFile.write(reinterpret_cast<char*>(patchBuffer.data()), patchBuffer.size());
+        srcFile.seekg(offset);
+        srcFile.write(reinterpret_cast<char*>(patchBuffer.data()), patchBuffer.size());
     }
     else
     {
-		std::vector<uint8_t> srcBuffer(static_cast<size_t>(srcFileSize));
-		srcFile.seekg(0);
-		srcFile.read(reinterpret_cast<char*>(srcBuffer.data()), srcFileSize);
-		std::copy(patchBuffer.begin(), patchBuffer.end(), srcBuffer.begin() + offset);
-		dstFile.open(dst, std::ios::binary | std::ios::out | std::ios::trunc);
-		dstFile.write(reinterpret_cast<char*>(srcBuffer.data()), srcBuffer.size());
-		dstFile.close();
+        std::vector<uint8_t> srcBuffer(static_cast<size_t>(srcFileSize));
+        srcFile.seekg(0);
+        srcFile.read(reinterpret_cast<char*>(srcBuffer.data()), srcFileSize);
+        std::copy(patchBuffer.begin(), patchBuffer.end(), srcBuffer.begin() + offset);
+        dstFile.open(dst, std::ios::binary | std::ios::out | std::ios::trunc);
+        dstFile.write(reinterpret_cast<char*>(srcBuffer.data()), srcBuffer.size());
+        dstFile.close();
     }
 
     patchFile.close();
