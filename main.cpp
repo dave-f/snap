@@ -35,7 +35,15 @@ void processFiles(const std::string& src, const std::string& patch, const std::s
     patchFile.exceptions(std::fstream::failbit | std::fstream::badbit);
     dstFile.exceptions(std::fstream::failbit | std::fstream::badbit);
 
-    srcFile.open(src, std::ios::binary | std::ios::out | std::ios::in | std::ios::ate);
+    // Only the in-place case needs write access to the original
+    std::ios::openmode srcMode = std::ios::binary | std::ios::in | std::ios::ate;
+
+    if (dst.empty())
+    {
+        srcMode |= std::ios::out;
+    }
+
+    srcFile.open(src, srcMode);
     patchFile.open(patch, std::ios::binary | std::ios::in | std::ios::ate);
 
     std::streamoff patchFileSize = patchFile.tellg();
