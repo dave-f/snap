@@ -10,7 +10,7 @@
 #include <vector>
 
 // Build on g++ with -std=c++11
-static constexpr char versionString[] = "1.2";
+static constexpr char versionString[] = "1.3";
 
 void displayTitle()
 {
